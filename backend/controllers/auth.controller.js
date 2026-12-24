@@ -3,6 +3,20 @@ import { getAuth } from "firebase-admin/auth"
 import User from "../models/user.model.js"
 import jwt from "jsonwebtoken"
 
+const getCookieOptions = (req) => {
+    const forwardedProtocol = req.headers["x-forwarded-proto"]
+    const isHttps =
+        req.secure ||
+        (typeof forwardedProtocol === "string" &&
+            forwardedProtocol.split(",")[0].trim() === "https")
+
+    return {
+        httpOnly: true,
+        secure: isHttps,
+        sameSite: isHttps ? "none" : "lax",
+    }
+}
+
 export const login = async (req, res) => {
     try {
         const { token: firebaseToken } = req.body
@@ -45,9 +59,7 @@ export const login = async (req, res) => {
         )
 
         res.cookie("token", token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
+            ...getCookieOptions(req),
             maxAge: 7 * 24 * 60 * 60 * 1000
         })
 
@@ -84,9 +96,7 @@ export const login = async (req, res) => {
 export const logout = async (req, res) => {
     try {
         res.clearCookie("token", {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax"
+            ...getCookieOptions(req)
         })
         return res.status(200).json({ message: "Logged out successfully" })
     } catch (error) {
