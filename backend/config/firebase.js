@@ -1,7 +1,5 @@
-import { readFileSync } from "node:fs"
-import { cert, initializeApp } from "firebase-admin"
+import { initializeApp } from "firebase-admin/app"
 
-const serviceAccountPath = new URL("../serviceAccountKey.json", import.meta.url)
 let firebaseApp
 
 export const getFirebaseApp = () => {
@@ -9,34 +7,14 @@ export const getFirebaseApp = () => {
         return firebaseApp
     }
 
-    let contents
+    const projectId = process.env.FIREBASE_PROJECT_ID
 
-    try {
-        contents = readFileSync(serviceAccountPath, "utf8").trim()
-    } catch (error) {
-        if (error?.code === "ENOENT") {
-            throw new Error("Firebase service account file is missing.")
-        }
-        throw error
+    if (!projectId) {
+        throw new Error("FIREBASE_PROJECT_ID is not configured.")
     }
 
-    if (!contents) {
-        throw new Error(
-            "Firebase service account is missing. Add the JSON credentials to serviceAccountKey.json."
-        )
-    }
-
-    let serviceAccount
-
-    try {
-        serviceAccount = JSON.parse(contents)
-    } catch (error) {
-        throw new Error("serviceAccountKey.json is not valid JSON.")
-    }
-
-    firebaseApp = initializeApp({
-        credential: cert(serviceAccount)
-    })
+    // ID token verification uses Google's public signing keys and the project ID.
+    firebaseApp = initializeApp({ projectId })
 
     return firebaseApp
 }

@@ -12,6 +12,11 @@
     "check": "node --check index.js && node --check config/db.js && node --check config/firebase.js && node --check controllers/auth.controller.js && node --check models/user.model.js"
   },
   "dependencies": {
+    "@langchain/core": "^1.5.7",
+    "@langchain/groq": "^1.3.4",
+    "@langchain/langgraph": "^1.8.2",
+    "@langchain/mcp-adapters": "^2.0.3",
+    "@modelcontextprotocol/server": "^2.6.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
@@ -19,6 +24,7 @@
     "firebase-admin": "^14.5.1",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.2",
-    "nodemon": "^3.1.14"
+    "nodemon": "^3.1.14",
+    "zod": "^4.6.7"
   }
 }

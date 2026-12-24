@@ -4,6 +4,8 @@ import cors from "cors"
 import cookieParser from "cookie-parser"
 import connectDb from "./config/db.js"
 import authRouter from "./routes/auth.route.js"
+import agentRouter from "./routes/agent.routes.js"
+import agentChatRouter from "./routes/agentchat.route.js"
 
 dotenv.config()
 
@@ -19,6 +21,8 @@ app.use(cors({
 }))
 app.use(cookieParser())
 app.use("/api/auth", authRouter)
+app.use("/api/agents/:id/chat", agentChatRouter)
+app.use("/api/agents", agentRouter)
 app.get("/health", (req, res) => {
     res.status(200).json({ status: "ok" })
 })

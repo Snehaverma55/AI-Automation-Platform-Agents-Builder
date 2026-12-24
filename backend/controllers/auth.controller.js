@@ -29,11 +29,6 @@ export const login = async (req, res) => {
             { firebaseUid: decoded.uid },
             {
                 $set: {
-                    name: decoded.name || decoded.email.split("@")[0],
-                    email: decoded.email,
-                    profilePicture: decoded.picture || ""
-                },
-                $setOnInsert: {
                     firebaseUid: decoded.uid,
                     name: decoded.name || decoded.email.split("@")[0],
                     email: decoded.email,
@@ -67,16 +62,13 @@ export const login = async (req, res) => {
             })
         }
 
-        if (
-            error?.message?.includes("Firebase service account") ||
-            error?.message?.includes("serviceAccountKey.json")
-        ) {
+        if (error?.message === "FIREBASE_PROJECT_ID is not configured.") {
             return res.status(503).json({
-                message: "Firebase authentication is not configured"
+                message: "Firebase project ID is not configured. Set FIREBASE_PROJECT_ID in backend/.env."
             })
         }
 
-        if (error?.code?.startsWith("auth/")) {
+        if (typeof error?.code === "string" && error.code.startsWith("auth/")) {
             return res.status(401).json({
                 message: "Invalid or expired Firebase token"
             })

@@ -24,6 +24,19 @@ const agentSchema = new mongoose.Schema(
             required: true,
             trim: true,
         },
+        knowledgeBase: {
+            type: String,
+            trim: true,
+            default: "",
+        },
+        tools: {
+            type: [String],
+            default: [],
+        },
+        isActive: {
+            type: Boolean,
+            default: false,
+        },
         status: {
             type: String,
             enum: ["draft", "active", "paused"],

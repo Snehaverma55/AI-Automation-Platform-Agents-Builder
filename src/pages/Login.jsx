@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Check, Workflow } from 'lucide-react'
 import { LoginForm } from '@/components/login-form'
-import { loginWithGoogle } from '@/components/features/auth'
+import { loginWithGoogle } from '@/features/auth'
 
 function Login() {
   const [isLoading, setIsLoading] = useState(false)
