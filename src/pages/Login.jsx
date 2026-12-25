@@ -1,44 +1,53 @@
-import { useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 import { Check, Workflow } from 'lucide-react'
 import { LoginForm } from '@/components/login-form'
 import { loginWithGoogle } from '@/features/auth'
+import {
+  selectAuthError,
+  selectAuthLoading,
+  selectUser,
+  setAuthError,
+  setAuthLoading,
+  setUser,
+} from '@/redux/userSlice'
 
 function Login() {
-  const [isLoading, setIsLoading] = useState(false)
-  const [errorMessage, setErrorMessage] = useState('')
-  const [user, setUser] = useState(null)
+  const dispatch = useDispatch()
+  const isLoading = useSelector(selectAuthLoading)
+  const errorMessage = useSelector(selectAuthError) || ''
+  const user = useSelector(selectUser)
 
   const handleGoogleLogin = async () => {
-    setErrorMessage('')
-    setIsLoading(true)
+    dispatch(setAuthError(null))
+    dispatch(setAuthLoading(true))
 
     try {
       const currentUser = await loginWithGoogle()
-      setUser(currentUser)
+      dispatch(setUser(currentUser))
     } catch (error) {
       if (error?.code === 'auth/popup-closed-by-user') {
-        setErrorMessage('The sign-in window was closed. Please try again.')
+        dispatch(setAuthError('The sign-in window was closed. Please try again.'))
       } else if (error?.code === 'auth/unauthorized-domain') {
-        setErrorMessage(
+        dispatch(setAuthError(
           'This address is not authorized by Firebase. Open the app at http://localhost:5173 or add this host under Firebase Authentication settings.',
-        )
+        ))
       } else if (error?.code === 'auth/popup-blocked') {
-        setErrorMessage('Allow popups for this site, then try signing in again.')
+        dispatch(setAuthError('Allow popups for this site, then try signing in again.'))
       } else if (error?.code === 'auth/operation-not-allowed') {
-        setErrorMessage(
+        dispatch(setAuthError(
           'Google sign-in is disabled for this Firebase project. Enable the Google provider in Firebase Authentication settings.',
-        )
+        ))
       } else if (error instanceof TypeError) {
-        setErrorMessage(
+        dispatch(setAuthError(
           'Unable to reach the server. Check that the backend is running and try again.',
-        )
+        ))
       } else {
-        setErrorMessage(
+        dispatch(setAuthError(
           error instanceof Error ? error.message : 'Unable to sign in. Please try again.',
-        )
+        ))
       }
     } finally {
-      setIsLoading(false)
+      dispatch(setAuthLoading(false))
     }
   }
 

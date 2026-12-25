@@ -1,4 +1,4 @@
-const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+const apiUrl = import.meta.env.VITE_API_URL || 'https://automate-ai-backend-nonw.onrender.com'
 
 export async function apiRequest(path, options = {}) {
   const { body, headers = {}, ...requestOptions } = options
@@ -11,7 +11,16 @@ export async function apiRequest(path, options = {}) {
     },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   })
-  const data = await response.json()
+  const responseText = await response.text()
+  let data
+
+  try {
+    data = responseText ? JSON.parse(responseText) : {}
+  } catch {
+    throw new Error(
+      `API returned an invalid response (${response.status}). Expected JSON from ${apiUrl}${path}.`,
+    )
+  }
 
   if (!response.ok) {
     const error = new Error(
